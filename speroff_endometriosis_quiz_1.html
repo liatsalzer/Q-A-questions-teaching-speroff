@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חידון אנדומטריוזיס – ספרוף פרק 32</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #0D7377; --teal-light: #14A085; --teal-bg: #E8F5F4;
+    --cream: #FAF8F5; --dark: #1A2332; --gray: #6B7280;
+    --gray-light: #F3F4F6; --border: #E5E7EB;
+    --correct: #059669; --correct-bg: #ECFDF5;
+    --wrong: #DC2626; --wrong-bg: #FEF2F2;
+  }
+  body { font-family: 'Heebo', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+
+  .header { background: var(--dark); padding: 2rem 1.5rem 1.5rem; text-align: center; }
+  .header-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; color: var(--teal-light); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; }
+  .header-sub { font-size: 0.85rem; color: #9CA3AF; direction: ltr; }
+
+  .progress-wrap { background: var(--dark); padding: 0 1.5rem 1.25rem; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 0.8rem; color: #9CA3AF; margin-bottom: 0.5rem; }
+  .progress-bar { height: 4px; background: #2D3748; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--teal-light); border-radius: 99px; transition: width 0.4s ease; }
+
+  .dot-nav { display: flex; justify-content: center; gap: 6px; padding: 1rem 1.5rem 0; flex-wrap: wrap; }
+  .dot { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; font-size: 0.7rem; font-weight: 600; color: var(--gray); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .dot.answered { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+  .dot.current { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .main { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
+
+  .q-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .q-num { font-size: 0.75rem; font-weight: 600; color: var(--teal); letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+  .q-text { font-size: 1.05rem; font-weight: 600; color: var(--dark); line-height: 1.65; margin-bottom: 1.25rem; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; background: #fff; }
+  .option:hover:not(.selected):not(.disabled) { border-color: var(--teal); background: var(--teal-bg); }
+  .option.selected { border-color: var(--teal); background: var(--teal-bg); }
+  .option.disabled { cursor: default; }
+  .opt-letter { width: 28px; height: 28px; border-radius: 50%; background: var(--gray-light); color: var(--gray); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .option.selected .opt-letter { background: var(--teal); color: #fff; }
+  .opt-text { font-size: 0.95rem; color: var(--dark); line-height: 1.5; flex: 1; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 0.75rem 1rem; display: flex; gap: 8px; justify-content: center; max-width: 680px; margin: 0 auto; }
+  .btn { padding: 10px 22px; border-radius: 10px; font-family: 'Heebo', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--dark); transition: all 0.15s; }
+  .btn:hover:not(:disabled) { background: var(--gray-light); }
+  .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); flex: 1; max-width: 260px; }
+  .btn.primary:hover:not(:disabled) { background: var(--teal-light); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* RESULTS */
+  .results { display: none; }
+  .score-hero { background: var(--dark); border-radius: 16px; padding: 2rem 1.5rem; text-align: center; margin-bottom: 1.5rem; }
+  .score-num { font-size: 4rem; font-weight: 700; color: var(--teal-light); line-height: 1; }
+  .score-denom { font-size: 1.5rem; color: #9CA3AF; }
+  .score-label { font-size: 0.9rem; color: #9CA3AF; margin-top: 0.5rem; }
+
+  .result-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+  .result-item.ok  { border-right: 4px solid var(--correct); }
+  .result-item.bad { border-right: 4px solid var(--wrong); }
+  .result-qnum { font-size: 0.75rem; font-weight: 600; color: var(--gray); margin-bottom: 6px; }
+  .result-qtext { font-size: 0.95rem; font-weight: 600; color: var(--dark); margin-bottom: 12px; line-height: 1.55; }
+
+  .res-opts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .res-opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 0.88rem; }
+  .res-opt.ok   { border-color: var(--correct); background: var(--correct-bg); color: #065F46; }
+  .res-opt.bad  { border-color: var(--wrong);   background: var(--wrong-bg);   color: #991B1B; }
+  .res-opt.rev  { border-color: var(--correct); background: var(--correct-bg); color: #065F46; }
+  .res-opt.plain{ color: var(--gray); }
+  .res-opt-letter { width: 24px; height: 24px; border-radius: 50%; font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--gray-light); color: var(--gray); }
+  .res-opt.ok  .res-opt-letter { background: var(--correct); color: #fff; }
+  .res-opt.bad .res-opt-letter { background: var(--wrong);   color: #fff; }
+  .res-opt.rev .res-opt-letter { background: var(--correct); color: #fff; }
+
+  .citation { padding: 10px 12px; background: var(--teal-bg); border-radius: 8px; border-right: 3px solid var(--teal); }
+  .citation-label { font-size: 0.68rem; font-weight: 700; color: var(--teal); letter-spacing: 0.06em; margin-bottom: 4px; }
+  .citation-text { font-size: 0.82rem; color: #374151; direction: ltr; text-align: left; font-style: italic; line-height: 1.55; }
+
+  .restart-btn { width: 100%; padding: 13px; border-radius: 10px; background: var(--teal); color: #fff; font-family: 'Heebo', sans-serif; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; margin-top: 0.5rem; }
+  .restart-btn:hover { background: var(--teal-light); }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 1.3rem; }
+    .q-text { font-size: 0.97rem; }
+    .opt-text { font-size: 0.88rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">ספרוף · פרק 32</div>
+  <h1>חידון אנדומטריוזיס</h1>
+  <div class="header-sub">Speroff's Clinical Gynecologic Endocrinology and Infertility, 9th ed.</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="prog-text">שאלה 1 מתוך 10</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="dot-nav" id="dot-nav"></div>
+
+<div class="main">
+  <div id="quiz-view">
+    <div class="q-card">
+      <div class="q-num" id="q-num"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="go(-1)">→ הקודמת</button>
+      <button class="btn primary" id="btn-next">הבאה ←</button>
+    </div>
+  </div>
+
+  <div class="results" id="results-view">
+    <div class="score-hero">
+      <div><span class="score-num" id="score-num">0</span><span class="score-denom">/10</span></div>
+      <div class="score-label">תשובות נכונות</div>
+    </div>
+    <div id="results-list"></div>
+    <button class="restart-btn" onclick="restart()">התחל מחדש</button>
+  </div>
+</div>
+
+<script>
+const Q = [
+  { text:"מטופלת בת 28 עם כאב אגן כרוני ודיספרוניה. CA-125 = 38 U/mL. מה נכון לגבי פרשנות תוצאה זו?", opts:["CA-125 תקין שולל אנדומטריוזיס","CA-125 מוגבר תומך באבחנה אך אינו ספציפי ואינו מספיק לאבחון","CA-125 > 35 U/mL מאשר אנדומטריוזיס","CA-125 שימושי בעיקר לניטור מחלה קלה"], correct:1, page:3240, citation:"CA-125 may be elevated in endometriosis, particularly in severe disease, but lacks sensitivity and specificity for diagnosis." },
+  { text:"מטופלת בת 32 עם אנדומטריומות דו-צדדיות עומדת בפני IVF. מה ידוע על השפעת האנדומטריומות על תוצאות IVF?", opts:["אין כל השפעה על איכות הביציות","ביציות מנשים עם אנדומטריוזיס מניבות תוצאות גרועות יותר מאשר ביציות מנשים ללא המחלה","האנדומטריומות פוגעות בהשרשה בלבד, לא באיכות הביציות","ניקוז האנדומטריומות לפני IVF תמיד משפר את התוצאות"], correct:1, page:3236, citation:"Oocytes from women with endometriosis yield poorer results than those from healthy women." },
+  { text:"איזה אחוז מנשים עם cervical stenosis מולדת ו-functional endometrium מפתחות אנדומטריוזיס?", opts:["20%","40%","60%","80%"], correct:3, page:3216, citation:"In 80% of women with congenital cervical stenosis and functional endometrium, endometriosis develops." },
+  { text:"אנדומטריוזיס היא מחלה תלוית אסטרוגן. מהו המנגנון המקומי העיקרי לייצור אסטרוגן ברקמה האקטופית?", opts:["עלייה ב-FSH מקומי","המרת אנדרוגנים דרך 17β-HSD","ביטוי aromatase ברקמה האנדומטריוטית עצמה","ספיגה מוגברת של אסטרוגן מהדם"], correct:2, page:3225, citation:"endometriotic tissue expresses a complete set of steroidogenic enzymes, including aromatase." },
+  { text:"מטופלת עם אנדומטריוזיס מטופלת ב-progestin. היא מדווחת על שיפור חלקי בלבד. מה המנגנון המולקולרי העיקרי המסביר את העמידות לפרוגסטרון?", opts:["רמות פרוגסטרון נמוכות בדם","היעדר מוחלט של progesterone receptors ברקמה","ירידה ב-PR-B ביחס ל-PR-A ברקמה האנדומטריוטית","קישור יתר של פרוגסטרון ל-albumin"], correct:2, page:3231, citation:"decreased PR-B compared to PR-A expression in endometriotic lesions." },
+  { text:"מדוע aromatase inhibitors (כגון letrozole) עשויים להיות יעילים בטיפול באנדומטריוזיס עמידה לטיפול הורמונלי קונבנציונלי?", opts:["כי הם מעלים את רמות ה-FSH ומדכאים פוליקולוגנזה","כי הם חוסמים את ה-EP2 receptor ומפחיתים דלקת","כי הם מעלים את ביטוי SF-1 ברקמה התקינה","כי הרקמה האנדומטריוטית מייצרת אסטרוגן מקומי דרך aromatase, גם ללא תלות בשחלה"], correct:3, page:3225, citation:"substantial amounts of estrogen also are synthesized locally, in endometriotic tissue, which expresses a complete set of steroidogenic enzymes, including aromatase." },
+  { text:"מטופלת עם אנדומטריוזיס מגיעה לייעוץ פריון. נמצא כי ה-endometrium שלה מראה ביטוי נמוך של HOXA10 בשלב הלוטאלי. מה המשמעות הקלינית?", opts:["עלייה בסיכון לאנדומטריומות שחלתיות","ירידה ביכולת תגובה ל-GnRH agonists","פגיעה בהשרשת העובר עקב לקויות בקולטני פרוגסטרון","עלייה בייצור PGE2 ובכאב"], correct:2, page:3234, citation:"HOXA10 is a target gene of progesterone and is necessary for implantation." },
+  { text:"מה מסביר את היארעות האנדומטריוזיס הפלאורלית/ריאתית, שלא ניתנת להסבר על-ידי תיאורית ה-retrograde menstruation?", opts:["Vascular dissemination בלבד","Direct transplantation בניתוחים","Coelomic metaplasia","Bone marrow stem cell migration"], correct:2, page:3218, citation:"the retrograde menstruation/implantation theory cannot explain cases of pleural and pulmonary endometriosis." },
+  { text:"מה ידוע על הקשר בין אנדומטריוזיס לסרטן שחלות?", opts:["אנדומטריוזיס מגבירה סיכון לכל סוגי סרטן השחלה באופן שווה","אין קשר מוכח בין השניים","הסיכון מוגבר רק לסרטן מסוג serous","הסיכון מוגבר ספציפית לסוגים endometrioid ו-clear cell"], correct:3, page:3214, citation:"Women with endometriosis also appear to be at increased risk of ovarian cancer… specific to endometrioid and clear cell types." },
+  { text:"נשים עם כאב אגן כרוני בגיל 19 מגיעות לבירור. מה נכון לגבי אנדומטריוזיס בגיל ההתבגרות?", opts:["נדיר מאוד – פחות מ-5% מהמקרים בגיל זה","ניתן לזהות ב-50–70% מהנשים הצעירות מגיל 20 עם כאב אגן כרוני","כמעט תמיד קשור ל-PCOS","מוגבל לנשים עם anomalies מולריות בלבד"], correct:1, page:3213, citation:"endometriosis may be identified in 50–70% of adolescents and young women under age 20 with complaints of chronic pelvic pain." }
+];
+
+const LETTERS = ["א","ב","ג","ד"];
+let cur = 0, answers = new Array(Q.length).fill(null);
+
+function renderDots() {
+  document.getElementById("dot-nav").innerHTML = Q.map((_,i) => {
+    let c = "dot";
+    if (i===cur) c+=" current";
+    else if (answers[i]!==null) c+=" answered";
+    return `<div class="${c}" onclick="jumpTo(${i})">${i+1}</div>`;
+  }).join("");
+}
+
+function renderQ() {
+  const q = Q[cur];
+  const done = answers.filter(a=>a!==null).length;
+  const pct = Math.round(done/Q.length*100);
+  document.getElementById("q-num").textContent = `שאלה ${cur+1} מתוך ${Q.length}`;
+  document.getElementById("q-text").textContent = q.text;
+  document.getElementById("prog-text").textContent = `שאלה ${cur+1} מתוך ${Q.length}`;
+  document.getElementById("prog-pct").textContent = pct+"%";
+  document.getElementById("prog-fill").style.width = pct+"%";
+
+  document.getElementById("options").innerHTML = q.opts.map((o,i) => {
+    const sel = answers[cur]===i;
+    const dis = answers[cur]!==null;
+    let cls = "option"+(sel?" selected":"")+(dis?" disabled":"");
+    const click = !dis ? `onclick="pick(${i})"` : "";
+    return `<div class="${cls}" ${click}>
+      <div class="opt-letter">${LETTERS[i]}</div>
+      <div class="opt-text">${o}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("btn-prev").disabled = cur===0;
+  const allDone = answers.every(a=>a!==null);
+  const nb = document.getElementById("btn-next");
+  nb.onclick = null;
+  if (allDone) {
+    nb.textContent = "בדוק תשובות ✓";
+    nb.disabled = false;
+    nb.onclick = showResults;
+  } else if (cur < Q.length-1) {
+    nb.textContent = "הבאה ←";
+    nb.disabled = false;
+    nb.onclick = ()=>go(1);
+  } else {
+    nb.textContent = "הבאה ←";
+    nb.disabled = true;
+  }
+  renderDots();
+}
+
+function pick(i) {
+  if (answers[cur]!==null) return;
+  answers[cur] = i;
+  renderQ();
+  if (cur < Q.length-1) {
+    setTimeout(()=>{
+      const nxt = answers.findIndex((a,idx)=>idx>cur&&a===null);
+      if (nxt!==-1){cur=nxt;renderQ();}
+    }, 500);
+  }
+}
+
+function go(dir) { const n=cur+dir; if(n>=0&&n<Q.length){cur=n;renderQ();} }
+function jumpTo(i) { cur=i; renderQ(); }
+
+function showResults() {
+  document.getElementById("quiz-view").style.display="none";
+  document.getElementById("dot-nav").style.display="none";
+  document.querySelector(".progress-wrap").style.display="none";
+  document.getElementById("results-view").style.display="block";
+
+  const score = answers.filter((a,i)=>a===Q[i].correct).length;
+  document.getElementById("score-num").textContent = score;
+
+  document.getElementById("results-list").innerHTML = Q.map((q,i)=>{
+    const ua=answers[i], ok=ua===q.correct;
+    const optsHtml = q.opts.map((o,j)=>{
+      let cls="res-opt plain";
+      if(j===ua&&j===q.correct) cls="res-opt ok";
+      else if(j===ua&&j!==q.correct) cls="res-opt bad";
+      else if(j===q.correct&&j!==ua) cls="res-opt rev";
+      return `<div class="${cls}"><div class="res-opt-letter">${LETTERS[j]}</div><div>${o}</div></div>`;
+    }).join("");
+    return `<div class="result-item ${ok?'ok':'bad'}">
+      <div class="result-qnum">שאלה ${i+1} &nbsp;${ok?'✓':'✗'}</div>
+      <div class="result-qtext">${q.text}</div>
+      <div class="res-opts">${optsHtml}</div>
+      <div class="citation">
+        <div class="citation-label">SPEROFF'S · CHAPTER 32 · P. ${q.page}</div>
+        <div class="citation-text">"${q.citation}"</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function restart() {
+  answers=new Array(Q.length).fill(null); cur=0;
+  document.getElementById("quiz-view").style.display="block";
+  document.getElementById("results-view").style.display="none";
+  document.getElementById("dot-nav").style.display="flex";
+  document.querySelector(".progress-wrap").style.display="block";
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>
