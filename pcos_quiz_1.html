@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חידון PCOS – פרק 11 | ספרוף</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef6f0;
+    --card: #ffffff;
+    --card2: #f4faf6;
+    --accent: #1a7a4a;
+    --accent2: #2d9e65;
+    --correct: #15803d;
+    --wrong: #dc2626;
+    --text: #0f2d1e;
+    --muted: #4a6358;
+    --border: #c4dfd0;
+    --gold: #b45309;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    direction: rtl;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    width: 100%;
+    max-width: 720px;
+  }
+  .header .tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  /* ─── Progress ─── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 20px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* ─── Dot nav ─── */
+  .dot-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .dot.active { border-color: var(--accent); color: var(--accent); background: rgba(26,122,74,0.1); }
+  .dot.answered { border-color: var(--accent2); background: rgba(45,158,101,0.12); color: var(--accent); }
+  .dot:hover { transform: scale(1.15); }
+
+  /* ─── Question card ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 28px 22px;
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(79,110,247,0.08);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 4px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2));
+    border-radius: 0 20px 0 0;
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: clamp(15px, 2.5vw, 17px);
+    font-weight: 700;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+
+  /* ─── Options ─── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--card2);
+    text-align: right;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(26,122,74,0.06); transform: translateX(-2px); }
+  .option.selected { border-color: var(--accent); background: rgba(26,122,74,0.1); }
+  .option.correct { border-color: var(--correct); background: rgba(21,128,61,0.1); }
+  .option.wrong { border-color: var(--wrong); background: rgba(220,38,38,0.08); }
+  .opt-letter {
+    min-width: 28px; height: 28px;
+    border-radius: 8px;
+    background: #d1f0e0;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .option.selected .opt-letter { background: var(--accent); color: #fff; }
+  .option.correct .opt-letter { background: var(--correct); color: #fff; }
+  .option.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .opt-text { font-size: 14.5px; line-height: 1.55; font-weight: 500; color: var(--text); }
+
+  /* ─── Navigation buttons ─── */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 16px;
+  }
+  .btn {
+    padding: 11px 24px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    color: var(--text);
+  }
+  .btn:hover { border-color: var(--accent); background: rgba(26,122,74,0.08); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn.primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,122,74,0.3); }
+
+  /* ─── Check button ─── */
+  .check-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 24px;
+    display: none;
+  }
+  .check-wrap.visible { display: block; }
+  .btn-check {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b, var(--gold));
+    color: #fff;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-check:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(251,191,36,0.4); }
+
+  /* ─── Results screen ─── */
+  #results-screen { display: none; width: 100%; max-width: 720px; }
+  .score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(79,110,247,0.08);
+  }
+  .score-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), #86efac);
+  }
+  .score-emoji { font-size: 52px; margin-bottom: 12px; }
+  .score-num {
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), #b45309);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .score-label { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .score-sub { font-size: 13px; color: var(--muted); }
+
+  /* ─── Results Q list ─── */
+  .results-list { display: flex; flex-direction: column; gap: 16px; }
+  .res-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    border-right: 4px solid var(--border);
+    box-shadow: 0 2px 12px rgba(79,110,247,0.06);
+  }
+  .res-card.correct-card { border-right-color: var(--correct); }
+  .res-card.wrong-card { border-right-color: var(--wrong); }
+  .res-q {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .res-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .res-badge.ok { background: rgba(52,211,153,0.15); color: var(--correct); }
+  .res-badge.bad { background: rgba(248,113,113,0.15); color: var(--wrong); }
+  .res-answers { font-size: 13px; line-height: 1.6; color: var(--muted); margin-bottom: 10px; }
+  .res-answers span.hl { color: var(--text); font-weight: 600; }
+  .res-cite {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--accent);
+    background: #e8f5ee;
+    border: 1px solid #b6dfc8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    direction: ltr;
+    text-align: left;
+  }
+  .res-cite strong { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ─── Quiz screen wrapper ─── */
+  #quiz-screen { width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+  @media (max-width: 500px) {
+    .card { padding: 20px 16px 18px; }
+    .option { padding: 12px 14px; }
+    .nav-row { gap: 8px; }
+    .btn { padding: 10px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">פרק 11 · ספרוף מהדורה 9</div>
+  <h1>PCOS – Chronic Anovulation</h1>
+  <p>10 שאלות קליניות · רב-ברירה</p>
+</div>
+
+<!-- Quiz screen -->
+<div id="quiz-screen">
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="prog-text">שאלה 1 מתוך 10</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:10%"></div></div>
+  </div>
+
+  <div class="dot-nav" id="dot-nav"></div>
+
+  <div class="card">
+    <div class="q-num" id="q-num">שאלה 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" id="btn-prev" onclick="navigate(-1)">→ הקודם</button>
+    <button class="btn" id="btn-next" onclick="navigate(1)">← הבא</button>
+  </div>
+
+  <div class="check-wrap" id="check-wrap">
+    <button class="btn-check" onclick="showResults()">בדוק תשובות ✓</button>
+  </div>
+</div>
+
+<!-- Results screen -->
+<div id="results-screen">
+  <div class="score-card">
+    <div class="score-emoji" id="res-emoji">🎓</div>
+    <div class="score-num" id="res-num">0/10</div>
+    <div class="score-label" id="res-label"></div>
+    <div class="score-sub" id="res-sub"></div>
+  </div>
+  <div class="results-list" id="results-list"></div>
+  <div style="text-align:center; margin-top:24px; margin-bottom:8px;">
+    <button class="btn primary" onclick="restart()">התחל מחדש ↺</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "מטופלת בת 27 עם אוליגומנוריאה ועדות ל-hyperandrogenism. בדיקת דם מראה LH גבוה ו-FSH תקין-נמוך. מה המנגנון הישיר שגורם לירידת FSH ב-PCOS?",
+    opts: [
+      "ירידה ב-inhibin A מזקיקים לא מתפתחים",
+      "עלייה ב-GnRH pulse frequency → עדיפות ל-LH על FSH, בנוסף negative feedback של estrone ו-inhibin B",
+      "יתר פרולקטין שמדכא FSH",
+      "עלייה ב-AMH שמעכב ישירות FSH"
+    ],
+    correct: 1,
+    cite: "\"The decrease in FSH levels results from the increase in GnRH pulse frequency, the negative feedback effects of chronically elevated estrone concentrations (derived from peripheral aromatization of increased androstenedione), and normal or modestly increased levels of inhibin B (derived from small follicles).\"",
+    page: "עמ׳ 462"
+  },
+  {
+    q: "לפי קריטריוני Rotterdam 2003, כמה מתוך 3 הקריטריונים נדרשים לאבחון PCOS?",
+    opts: [
+      "שלושת הקריטריונים חייבים להיות נוכחים",
+      "לפחות שניים מתוך שלושה: oligoanovulation, hyperandrogenism, ו-PCO",
+      "רק hyperandrogenism הוא הכרחי בשילוב עם אחד מהשאר",
+      "הקריטריונים ניתנים לשימוש רק לאחר שלילת מחלות אחרות – ואז מספיק קריטריון אחד"
+    ],
+    correct: 1,
+    cite: "\"diagnosis of PCOS should be based on at least two of the three major criteria: (1) oligoanovulation, (2) clinical or biochemical signs of hyperandrogenism, and (3) polycystic-appearing ovary(ies)\"",
+    page: "עמ׳ 329"
+  },
+  {
+    q: "מדוע רמות AMH מוגברות ב-PCOS מחמירות את הפתופיזיולוגיה של הפרעת ovulation?",
+    opts: [
+      "AMH מדכא LH ולכן מפחית גירוי לתאי ה-theca",
+      "AMH מעכב FSH receptor ו-aromatase בזקיק, ובכך מונע גדילה ל-dominant follicle וגורם לfollicular arrest",
+      "AMH גורם לאטרזיה של follicles בשלב ה-antral המוקדם על ידי שפעול caspase",
+      "AMH מעלה testosterone ולכן מעכב השלמה של הציקלוס"
+    ],
+    correct: 1,
+    cite: "\"AMH also decreases FSH receptor and ovarian aromatase expression. In doing so, it prevents the continued follicular growth and development needed to reach maturity, resulting ultimately in follicular arrest, with no dominant follicle selected.\"",
+    page: "עמ׳ 367–378"
+  },
+  {
+    q: "מטופלת בת 24 עם PCOS מאובחנת, BMI 23, מחזורים לא סדירים, ללא acanthosis nigricans. האם נדרשת בדיקת סקר לסוכרת?",
+    opts: [
+      "סקר מיותר – היא צעירה ורזה, אין אינדיקציה",
+      "מספיק סוכר בצום בלבד",
+      "OGTT של 2 שעות עם 75 גרם גלוקוז מומלץ לכל נשים עם PCOS, כי עד 35% מראות impaired glucose tolerance ועד 10% סוכרת",
+      "HbA1c מספיקה כ-first-line screening ב-PCOS"
+    ],
+    correct: 2,
+    cite: "\"A baseline 2-hour OGTT is recommended for all women with PCOS, as up to 35% exhibit impaired glucose tolerance and up to 10% have diabetes mellitus.\"",
+    page: "עמ׳ 1120"
+  },
+  {
+    q: "מה מקור ה-testosterone וה-androstenedione ב-PCOS לעומת ה-DHEA-S?",
+    opts: [
+      "כולם מקורם בשחלה בלבד",
+      "testosterone ו-androstenedione – שחלתיים ו-LH-dependent; DHEA-S – אדרנאלי",
+      "DHEA-S – שחלתי; testosterone – אדרנאלי",
+      "כל האנדרוגנים תלויים ב-ACTH בלבד"
+    ],
+    correct: 1,
+    cite: "\"the increases in serum testosterone, androstenedione, and 17-OHP derive from the ovary and are LH-dependent, whereas those in DHEA and DHEA-S derive from the adrenal.\"",
+    page: "עמ׳ 412–413"
+  },
+  {
+    q: "מחקר PPCOS II השווה letrozole ו-clomiphene בנשים עם PCOS המעוניינות בהריון. מה היו ה-cumulative live birth rates?",
+    opts: [
+      "letrozole 19.1%, clomiphene 27.5%",
+      "שתי הקבוצות הגיעו ל-~22% ללא הבדל מובהק",
+      "letrozole 27.5%, clomiphene 19.1%",
+      "letrozole 35%, clomiphene 10%"
+    ],
+    correct: 2,
+    cite: "\"Significantly higher cumulative live birth rate of 27.5% was observed in subjects randomized to receive letrozole compared to 19.1% in women receiving clomiphene in a rate ratio of 1.44.\"",
+    page: "עמ׳ 1780"
+  },
+  {
+    q: "מטופלת עם PCOS ואוליגומנוריאה כרונית. מה הסיכון היחסי לסרטן אנדומטריום, ומה המנגנון המרכזי?",
+    opts: [
+      "אין סיכון מוגבר – ה-estrogen ב-PCOS נמוך מדי לגרום גירוי",
+      "סיכון גבוה פי 3, עקב גירוי אסטרוגני מתמשך ללא פרוגסטרון + השפעה מיטוגנית של אינסולין",
+      "הסיכון מוגבר עקב היפרפרולקטינמיה בלבד",
+      "סיכון גבוה פי 10, עיקרו מהמרכיב האנדרוגני שמשנה את ה-endometrium"
+    ],
+    correct: 1,
+    cite: "\"The risk for endometrial cancer may be as high as threefold greater in anovulatory women with PCOS… The mechanism relates to constant, unrelenting estrogen stimulation of the endometrium, predisposing to abnormal patterns of growth.\"",
+    page: "עמ׳ 1257–1258"
+  },
+  {
+    q: "בבדיקת אולטרסאונד שגרתית נמצאות שחלות עם >12 follicles ונפח >10 mL. המטופלת בעלת מחזורים תקינים ו-testosterone תקין. האם זו PCOS?",
+    opts: [
+      "כן, ממצא שחלה פוליציסטית לבדו מספיק לאבחנה לפי Rotterdam",
+      "לא – עד שליש מנשים בריאות עם מחזורים תקינים עונות על הגדרת PCO morphology, ויש לשלול PCOS קלינית",
+      "כן, אך רק אם ה-LH/FSH הפוך",
+      "לא, כי PCO morphology מאובחנת רק עם אנדרוגנים גבוהים"
+    ],
+    correct: 1,
+    cite: "\"up to a third of regularly menstruating normal women without PCOS, and even 14% of women using oral contraceptives, also meet the ultrasonographic criteria for PCO.\"",
+    page: "עמ׳ 1020"
+  },
+  {
+    q: "מטופלת עם PCOS ו-testosterone גבוה מטופלת ב-GnRH agonist. ה-testosterone חוזר לנורמה. האם ה-insulin resistance שלה השתפר?",
+    opts: [
+      "כן – hyperandrogenism הוא הגורם העיקרי לירידת sensitivity של אינסולין",
+      "לא – GnRH agonist יכול לנרמל אנדרוגנים, אך insulin resistance נותר כי הוא הגורם ולא התוצאה",
+      "כן, כי ירידת LH מקטינה גם את הפרשת האינסולין",
+      "כל הנשים עם PCOS מנורמלות תחת GnRH agonist גם מטבולית"
+    ],
+    correct: 1,
+    cite: "\"Treatment with a GnRH agonist can normalize elevated serum androstenedione and testosterone levels in women with PCOS, but has limited or no effect on insulin resistance… Insulin resistance and hyperinsulinemia are the cause, not the result, of hyperandrogenism in PCOS.\"",
+    page: "עמ׳ 710–711"
+  },
+  {
+    q: "מטופלת בת 30, BMI 31, PCOS, אוליגומנוריאה, לא רוצה הריון כרגע. מה הגישה הניהולית הנכונה לפי ספרוף?",
+    opts: [
+      "מתחילים ישר עם metformin ו-COCs ללא התייחסות למשקל",
+      "ירידה במשקל (אפילו 2–5%) כ-first-line, ולאחר מכן COCs להגנה על האנדומטריום ולטיפול ב-hyperandrogenism",
+      "letrozole לאינדוקציית ביוץ מיידית גם ללא מטרת הריון",
+      "spironolactone כ-first-line בשל hyperandrogenism"
+    ],
+    correct: 1,
+    cite: "\"even a small reduction in weight (2–5%) can result in significant improvements in metabolic and reproductive function… Weight reduction is the first-line management strategy for overweight and obese women.\"",
+    page: "עמ׳ 1793"
+  }
+];
+
+const letters = ['א', 'ב', 'ג', 'ד'];
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function init() {
+  buildDots();
+  renderQ(0);
+}
+
+function buildDots() {
+  const nav = document.getElementById('dot-nav');
+  nav.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.textContent = i + 1;
+    d.onclick = () => goTo(i);
+    d.id = 'dot-' + i;
+    nav.appendChild(d);
+  });
+}
+
+function updateDots() {
+  questions.forEach((_, i) => {
+    const d = document.getElementById('dot-' + i);
+    d.className = 'dot';
+    if (i === current) d.classList.add('active');
+    if (answers[i] !== null) d.classList.add('answered');
+  });
+}
+
+function renderQ(idx) {
+  const q = questions[idx];
+  document.getElementById('q-num').textContent = 'שאלה ' + (idx + 1);
+  document.getElementById('q-text').textContent = q.q;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[idx] === i ? ' selected' : '');
+    div.onclick = () => selectOpt(i);
+    div.id = 'opt-' + i;
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${o}</span>`;
+    opts.appendChild(div);
+  });
+
+  // progress
+  const pct = Math.round(((idx + 1) / questions.length) * 100);
+  document.getElementById('prog-text').textContent = `שאלה ${idx + 1} מתוך ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  // nav buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === questions.length - 1;
+
+  updateDots();
+  updateCheckBtn();
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.className = 'option' + (idx === i ? ' selected' : '');
+  });
+  updateDots();
+  updateCheckBtn();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < questions.length) {
+    current = next;
+    renderQ(current);
+  }
+}
+
+function goTo(idx) {
+  current = idx;
+  renderQ(idx);
+}
+
+function updateCheckBtn() {
+  const allAnswered = answers.every(a => a !== null);
+  const wrap = document.getElementById('check-wrap');
+  wrap.className = 'check-wrap' + (allAnswered ? ' visible' : '');
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const res = document.getElementById('results-screen');
+  res.style.display = 'block';
+
+  let score = 0;
+  questions.forEach((q, i) => { if (answers[i] === q.correct) score++; });
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('res-num').textContent = score + '/10';
+
+  let emoji, label, sub;
+  if (score === 10) { emoji = '🏆'; label = 'מושלם! שליטה מלאה ב-PCOS'; sub = 'כל 10 תשובות נכונות'; }
+  else if (score >= 8) { emoji = '🎓'; label = 'מצוין! כמעט מושלם'; sub = `${score} מתוך 10 נכון`; }
+  else if (score >= 6) { emoji = '📚'; label = 'טוב, יש מה לחזק'; sub = `${score} מתוך 10 נכון`; }
+  else { emoji = '🔄'; label = 'כדאי לחזור על החומר'; sub = `${score} מתוך 10 נכון`; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-sub').textContent = sub;
+
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const correct = answers[i] === q.correct;
+    const card = document.createElement('div');
+    card.className = 'res-card ' + (correct ? 'correct-card' : 'wrong-card');
+
+    card.innerHTML = `
+      <div class="res-q"><strong>שאלה ${i+1}:</strong> ${q.q}</div>
+      <div class="res-badge ${correct ? 'ok' : 'bad'}">${correct ? '✓ נכון' : '✗ שגוי'}</div>
+      <div class="res-answers">
+        ${!correct ? `<div>תשובתך: <span class="hl">${letters[answers[i]]}. ${q.opts[answers[i]]}</span></div>` : ''}
+        <div>תשובה נכונה: <span class="hl">${letters[q.correct]}. ${q.opts[q.correct]}</span></div>
+      </div>
+      <div class="res-cite">
+        <strong>📖 ספרוף · ${q.page}</strong>
+        ${q.cite}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'flex';
+  buildDots();
+  renderQ(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+init();
+</script>
+</body>
+</html>
